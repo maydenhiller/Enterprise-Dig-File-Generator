@@ -4133,7 +4133,6 @@ def main() -> None:
         bool(make_aerial),
     )
     if ready and st.session_state.get("read_signature") != read_signature:
-        st.session_state.read_signature = read_signature
         # Notes typed in the table survive the re-read.
         old_notes = {(d.package_id, d.name): d.notes
                      for d in (st.session_state.digs or []) if d.notes}
@@ -4181,6 +4180,9 @@ def main() -> None:
         st.session_state.pipeline = pipeline
         st.session_state.outputs = None
         st.session_state.read_notes = problems
+        # Marked as read only once it has finished, so a rerun that interrupts the
+        # read (uploads trigger several) makes it start over instead of stalling.
+        st.session_state.read_signature = read_signature
 
     for problem in st.session_state.read_notes or []:
         st.warning(problem)
